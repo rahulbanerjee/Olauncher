@@ -16,6 +16,9 @@
     <color name="whiteInverseTrans80">#CC000000</color>
     <color name="whiteInverseTrans90">#E6000000</color>
 
+    <!-- Gray shadow for dark theme: visible on black wallpapers where 50% black is not -->
+    <color name="textShadowGray">#80808080</color>
+
     <!--Black-->
     <color name="black">#000000</color>
     <color name="blackTrans90">#E6000000</color>
