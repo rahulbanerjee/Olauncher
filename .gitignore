@@ -16,3 +16,8 @@
 .externalNativeBuild
 .cxx
 google-services.json
+
+# local build helpers / logs (poppy)
+/build.log
+/emulator.log
+/run-build.sh
