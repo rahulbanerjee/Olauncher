@@ -69,7 +69,7 @@ rsync -a --delete \
   untracked file against its `origin/master` blob:
 
   ```bash
-  ssh poppy 'cd ~/src/github/Olauncher
+  ssh poppy 'cd ~/src/github/Olauncher && git fetch -q origin
   for f in $(git diff --name-only HEAD); do git show origin/master:"$f" | cmp -s - "$f" || { echo "differs: $f"; exit 1; }; done
   for f in $(git ls-files --others --exclude-standard); do git show origin/master:"$f" | cmp -s - "$f" || { echo "differs: $f"; exit 1; }; done
   git stash push -u -q && git merge -q --ff-only origin/master && git stash drop -q
