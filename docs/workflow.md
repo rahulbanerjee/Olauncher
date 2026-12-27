@@ -61,10 +61,22 @@ rsync -a --delete \
 - Verify: `ssh poppy 'cd ~/src/github/Olauncher && git status --short'` should show
   exactly the files you changed.
 - After committing on top, poppy is still on the old commit with those changes
-  uncommitted. Make poppy's tree identical (rsync), then
-  `git stash push -u && git merge --ff-only origin/master && git stash drop`. If the
-  stash step's precondition ("worktree == origin/master") is checked in a script, make
-  the check a hard `|| exit 1` — don't let a failed check fall through.
+  uncommitted. Make poppy's tree identical (rsync), confirm that, then
+  `git stash push -u && git merge --ff-only origin/master && git stash drop`.
+  **The check must compare file contents, not `git diff origin/master`**: a file that
+  is new in the commit is *untracked* on poppy, so `git diff` reports it as deleted and
+  the check fails every time. Compare each locally-modified tracked file and each
+  untracked file against its `origin/master` blob:
+
+  ```bash
+  ssh poppy 'cd ~/src/github/Olauncher
+  for f in $(git diff --name-only HEAD); do git show origin/master:"$f" | cmp -s - "$f" || { echo "differs: $f"; exit 1; }; done
+  for f in $(git ls-files --others --exclude-standard); do git show origin/master:"$f" | cmp -s - "$f" || { echo "differs: $f"; exit 1; }; done
+  git stash push -u -q && git merge -q --ff-only origin/master && git stash drop -q
+  git log --oneline -1'
+  ```
+
+  Chain with `&&` / `exit 1` so a failed check never falls through to the stash.
 
 ### 3. Build + unit tests on poppy
 
