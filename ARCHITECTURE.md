@@ -552,6 +552,7 @@ same commit as the change.
 |---|---|
 | 9th home-screen slot (upstream has 8), added mechanically — what was touched, layout headroom, how to add a 10th or revert | [`docs/adding-slot-9.md`](docs/adding-slot-9.md) |
 | Home-screen shortcuts laid out as a thumb-arc fan (pivot lower-right, 180°→90°, labels sorted by width) instead of a vertical stack — knobs, why horizontal text and narrower spans don't work, short labels via the built-in rename | [`docs/fan-layout.md`](docs/fan-layout.md) |
+| *(not applied)* Temperature line from a Home Assistant sensor — built and reverted 27 Dec 2026; decisions, pitfalls and a recipe to bring it back | [`docs/weather.md`](docs/weather.md) |
 
 ---
 
