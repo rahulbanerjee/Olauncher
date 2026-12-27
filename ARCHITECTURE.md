@@ -167,7 +167,7 @@ Key families:
 
 | Family | Keys | Notes |
 |---|---|---|
-| Home slots ×8 | `APP_NAME_n`, `APP_PACKAGE_n`, `APP_ACTIVITY_CLASS_NAME_n`, `APP_USER_n`, `IS_SHORTCUT_n`, `SHORTCUT_ID_n` | `n` ∈ 1..8. A slot is *empty* iff `APP_NAME_n == ""`. |
+| Home slots ×9 | `APP_NAME_n`, `APP_PACKAGE_n`, `APP_ACTIVITY_CLASS_NAME_n`, `APP_USER_n`, `IS_SHORTCUT_n`, `SHORTCUT_ID_n` | `n` ∈ 1..9. A slot is *empty* iff `APP_NAME_n == ""`. |
 | Swipes | same six, with `_SWIPE_LEFT` / `_SWIPE_RIGHT` suffix | `SWIPE_LEFT_ENABLED`, `SWIPE_RIGHT_ENABLED` toggles |
 | Click targets | `CLOCK_APP_*`, `CALENDAR_APP_*`, `SCREEN_TIME_APP_*` (package, user, class) | blank ⇒ built-in fallback (alarm app / calendar intent / Digital Wellbeing) |
 | Appearance | `APP_THEME`, `HOME_ALIGNMENT`, `HOME_BOTTOM_ALIGNMENT`, `APP_LABEL_ALIGNMENT`, `STATUS_BAR`, `DATE_TIME_VISIBILITY`, `TEXT_SIZE_SCALE`, `BOLD_FONT`, `HOME_APPS_NUM` | |
@@ -224,7 +224,7 @@ integer **`flag`** carried in the nav arguments (`Constants.Key.FLAG`, `Key.RENA
 |---|---|---|---|
 | `FLAG_LAUNCH_APP` (100) | swipe up | launch app/shortcut, pop back to home | App info · Hide · Uninstall / delete shortcut · Rename · (Private Space: lock, settings) |
 | `FLAG_HIDDEN_APPS` (101) | Settings → Hidden apps | launch; rows are the hidden set | App info · Unhide |
-| `FLAG_SET_HOME_APP_1..8` (1–8), `FLAG_SET_SWIPE_*` (11, 12), `FLAG_SET_CLOCK/CALENDAR/SCREEN_TIME_APP` (13–15) | long-press a slot / Settings → swipe apps | `viewModel.selectedApp(app, flag)` writes the slot, `refreshHome`, close drawer | (rename UI shown only for home slots when `RENAME` arg is true) |
+| `FLAG_SET_HOME_APP_1..9` (1–9), `FLAG_SET_SWIPE_*` (11, 12), `FLAG_SET_CLOCK/CALENDAR/SCREEN_TIME_APP` (13–15) | long-press a slot / Settings → swipe apps | `viewModel.selectedApp(app, flag)` writes the slot, `refreshHome`, close drawer | (rename UI shown only for home slots when `RENAME` arg is true) |
 
 This is the central **"app picker round-trip"**:
 
@@ -276,9 +276,11 @@ side-effect of a click differs. Cost: `flag` leaks into the adapter (`appHide.te
 
 ## 6. Home screen rendering & gestures
 
-### 6.1 Fixed eight slots
+### 6.1 Fixed nine slots
 
-`fragment_home.xml` has exactly eight `TextView`s (`homeApp1..8`). `populateHomeScreen()`
+`fragment_home.xml` (and `layout-land/`) has exactly nine `TextView`s (`homeApp1..9`).
+Upstream has eight; the fork added the ninth mechanically (same copy-paste pattern, wart #1) —
+see `docs/adding-slot-9.md`. `populateHomeScreen()`
 shows them one at a time with early `return`s at each `homeAppsNum` boundary. For each slot
 `setHomeAppText()` validates that the target still exists — `isPackageInstalled()` for apps,
 a `LauncherApps.getShortcuts(FLAG_MATCH_PINNED)` lookup for shortcuts — and **blanks the
@@ -491,7 +493,7 @@ of year live here too. All of it is skippable and nothing blocks on it.
 | I want to… | Go to |
 |---|---|
 | Add / change a home-screen gesture | `HomeFragment.getSwipeGestureListener()` / `getViewSwipeTouchListener()`; thresholds in `listener/*SwipeTouchListener.kt` |
-| Change how many slots or add a 9th | `fragment_home.xml`, `HomeFragment` (every `homeApp8` block), `Prefs.kt`, `MainViewModel.saveHomeApp`, `Constants.FLAG_SET_HOME_APP_*`, `SettingsFragment` rename branch — see wart #1 |
+| Change how many slots or add a 10th | `fragment_home.xml` + `layout-land/fragment_home.xml`, `HomeFragment` (every `homeApp9` block), `strings.xml` (`tag_n`), `Prefs.kt`, `MainViewModel.saveHomeApp`, `Constants.FLAG_SET_HOME_APP_*`, `SettingsFragment` rename branch — see wart #1 |
 | Change text colours / fonts / shadow | `values/styles.xml` + `values-night/styles.xml` (attrs → `colors.xml`), `TextDefault` family |
 | Change search matching or auto-launch | `AppSearchMatcher.kt`, `AppDrawerAdapter.createAppFilter()` / `autoLaunch()`, `AppDrawerFragment.initSearch()` |
 | Add a setting | `Prefs.kt` (key + property), `fragment_settings.xml` (row), `SettingsFragment` (`initClickListeners`, `onClick`, `populate*`), strings |
@@ -524,5 +526,18 @@ is done out of tree).
 
 ---
 
+## 17. Customizations
+
+Fork-specific changes beyond upstream, each with its own note under `docs/`. Keep this list
+short — one line per customization, pointing at the detailed doc — and add to it in the
+same commit as the change.
+
+| Customization | Doc |
+|---|---|
+| 9th home-screen slot (upstream has 8), added mechanically — what was touched, layout headroom, how to add a 10th or revert | [`docs/adding-slot-9.md`](docs/adding-slot-9.md) |
+
+---
+
 *Contributors: this document is a living overview — when you change a design decision in
-§4–§13, update the matching section here in the same commit.*
+§4–§13, update the matching section here in the same commit, and add a row to §17 if the
+change is a fork-specific customization.*
