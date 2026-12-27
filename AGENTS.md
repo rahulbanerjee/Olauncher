@@ -24,6 +24,8 @@ file `app.olauncher`) are in §2–3; skim those once if you've never touched th
 
 ## Build & test (poppy)
 
+- Full loop (edit on top → rsync → build on poppy → emulator → screenshot server → ask for
+  Pixel port → device): `docs/workflow.md`.
 - `export JAVA_HOME=/opt/android-studio/jbr` — system `java` is 8 and will fail.
   `./run-build.sh` wraps `./gradlew --no-daemon assembleDebug` with that set (git-ignored).
 - SDK at `~/Android/Sdk` (`local.properties`); compileSdk 36, build-tools 36.0.0 installed.

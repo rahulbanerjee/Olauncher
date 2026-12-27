@@ -524,6 +524,9 @@ from another device, push its `shared_prefs/app.olauncher.xml` via
 Release builds are `minifyEnabled true` with no signing config in the gradle file (signing
 is done out of tree).
 
+The full edit → sync → build → emulator → screenshot → Pixel loop, with the rsync
+excludes, adb invocation and screenshot server, is in [`docs/workflow.md`](docs/workflow.md).
+
 ---
 
 ## 17. Customizations
