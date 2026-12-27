@@ -291,6 +291,18 @@ missing on a fresh emulator shows the empty placeholder "App".)
 Alignment is applied by setting `gravity` on the container and on all eight labels, from
 `HOME_ALIGNMENT` (horizontal) and `HOME_BOTTOM_ALIGNMENT` (vertical: center vs bottom).
 
+**Fork change — thumb-arc fan.** `homeAppsLayout` is a `ui/view/FanLayout` (a
+`LinearLayout` subclass) in both `layout/` and `layout-land/`. After the normal layout
+pass it sorts the visible labels by rendered width (longest → 90°, shortest → 180°) and
+translates/rotates each onto a ray from a pivot near the lower-right corner, so a right
+thumb sweeps one arc to reach every item. Labels read *toward* the pivot; the thumb-side
+end of each sits on the arc (`fan_radius`). Knobs are dimens/integers
+(`fan_radius`, `fan_pivot_inset_right/bottom`, `fan_start/end_angle`). The container's
+`gravity` is now irrelevant for the shortcuts (`HOME_ALIGNMENT` still moves the clock).
+Everything else about the slots — ids, tags, listeners, `populateHomeScreen()` — is
+unchanged. Rationale, numbers and the alternatives rejected by geometry:
+[`docs/fan-layout.md`](docs/fan-layout.md).
+
 ### 6.2 Gestures
 
 Two nearly identical touch listeners, one for the root layout (`OnSwipeTouchListener`) and
@@ -494,6 +506,7 @@ of year live here too. All of it is skippable and nothing blocks on it.
 |---|---|
 | Add / change a home-screen gesture | `HomeFragment.getSwipeGestureListener()` / `getViewSwipeTouchListener()`; thresholds in `listener/*SwipeTouchListener.kt` |
 | Change how many slots or add a 10th | `fragment_home.xml` + `layout-land/fragment_home.xml`, `HomeFragment` (every `homeApp9` block), `strings.xml` (`tag_n`), `Prefs.kt`, `MainViewModel.saveHomeApp`, `Constants.FLAG_SET_HOME_APP_*`, `SettingsFragment` rename branch — see wart #1 |
+| Move/resize the shortcut fan | `FanLayout.kt` (geometry), `values/dimens.xml` (`fan_*`), `values/integers.xml` (`fan_*_angle`) — see `docs/fan-layout.md` |
 | Change text colours / fonts / shadow | `values/styles.xml` + `values-night/styles.xml` (attrs → `colors.xml`), `TextDefault` family |
 | Change search matching or auto-launch | `AppSearchMatcher.kt`, `AppDrawerAdapter.createAppFilter()` / `autoLaunch()`, `AppDrawerFragment.initSearch()` |
 | Add a setting | `Prefs.kt` (key + property), `fragment_settings.xml` (row), `SettingsFragment` (`initClickListeners`, `onClick`, `populate*`), strings |
@@ -538,6 +551,7 @@ same commit as the change.
 | Customization | Doc |
 |---|---|
 | 9th home-screen slot (upstream has 8), added mechanically — what was touched, layout headroom, how to add a 10th or revert | [`docs/adding-slot-9.md`](docs/adding-slot-9.md) |
+| Home-screen shortcuts laid out as a thumb-arc fan (pivot lower-right, 180°→90°, labels sorted by width) instead of a vertical stack — knobs, why horizontal text and narrower spans don't work, short labels via the built-in rename | [`docs/fan-layout.md`](docs/fan-layout.md) |
 
 ---
 

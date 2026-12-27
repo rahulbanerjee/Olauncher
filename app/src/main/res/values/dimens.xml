@@ -4,4 +4,10 @@
     <dimen name="alphabet_recycler_margin_end">10dp</dimen>
     <dimen name="alphabet_recycler_margin_start">320dp</dimen>
     <dimen name="dialog_blur_behind_radius">4dp</dimen>
+
+    <!-- FanLayout (home screen thumb arc). Density-independent on purpose; the per-density
+         dimens.xml files only tune text sizes. Mocked at 1080x2400 @420dpi: 600/210/598 px (pivot raised 468 px). -->
+    <dimen name="fan_radius">228dp</dimen>
+    <dimen name="fan_pivot_inset_right">80dp</dimen>
+    <dimen name="fan_pivot_inset_bottom">228dp</dimen>
 </resources>

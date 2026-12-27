@@ -2,4 +2,9 @@
 <resources>
     <!-- Dialog fade in/out, shared by the window animation and the blur ramp -->
     <integer name="dialog_anim_duration">250</integer>
+
+    <!-- FanLayout angular span, degrees, standard trig convention, second quadrant:
+         shortest label at 180 (horizontal, bottom), longest at 90 (vertical, top). -->
+    <integer name="fan_start_angle">180</integer>
+    <integer name="fan_end_angle">90</integer>
 </resources>
